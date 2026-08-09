@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oceanify Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+  
+  <div class="sidebar">
+    <h1 class="logo">OCEANIFY</h1>
+    <ul class="menu">
+      <li class="active" onclick="switchTab('dashboard', this)">🏠 Dashboard</li>
+      <li onclick="switchTab('students', this)">👨‍🎓 Students</li>
+      <li onclick="switchTab('courses', this)">📚 Courses</li> 
+      <li onclick="switchTab('chatbot', this)">🤖 AI Chatbot</li>
+      <li onclick="switchTab('faq', this)">❓ FAQ</li>
+      <li onclick="switchTab('notices', this)">📢 Notices</li>
+      <li onclick="switchTab('results', this)">📊 Results</li>
+      <li onclick="switchTab('attendance', this)">📅 Attendance</li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    
+    <div class="topbar">
+      <h2>Oceanify AI Assistant Dashboard</h2>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search users by name or email..." oninput="filterStudents()">
+        <button>🔍</button>
+      </div>
+    </div>
+
+    <div id="searchResults" class="search-results"></div>
+
+    <div class="profile-section">
+      <div class="profile-card">
+        
+        <div class="profile-img-wrapper">
+          <img src="https://i.pravatar.cc/150?img=32" class="profile-img" id="profileImage">
+          <input type="file" id="profileImgInput" accept="image/*" style="display: none;">
+          <button id="editImgBtn" class="edit-img-btn" onclick="document.getElementById('profileImgInput').click()">📷</button>
+        </div>
+        
+        <div class="profile-info">
+          <h2 id="profileName">Loading User...</h2>
+          <p id="profileRole">Student</p>
+
+          <div class="about-container">
+            <p id="profileAbout" class="about-text" contenteditable="false">Living the code life. Passionate about learning and development.</p>
+            <button id="editAboutBtn" class="admin-edit-btn" style="display:none; margin-top:10px;" onclick="toggleAboutEdit()">Edit About Me</button>
+          </div>
+
+          <div class="stats" id="profileStats">
+            <div class="stat-box"><h3>85%</h3><p>Attendance</p></div>
+            <div class="stat-box"><h3>9.1</h3><p>CGPA</p></div>
+            <div class="stat-box"><h3>12</h3><p>Courses</p></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="features-grid">
+      
+      <div class="feature-card chatbot" id="card-chatbot">
+        <h2>🤖 AI Chatbot</h2>
+        <div class="chat-box" id="chatHistory" style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+          <p style="background: #ffffff; padding: 10px; border-radius: 10px; align-self: flex-start; max-width: 90%; border: 1px solid #ddd;"><strong>System:</strong> Welcome to Oceanify AI. How can I help you today?</p>
+        </div>
+        <input type="text" id="chatInput" placeholder="Ask AI something...">
+        <button id="chatSendBtn">Send</button>
+      </div>
+
+      <div class="feature-card" id="card-faq">
+        <div class="section-header">
+          <h2>❓ FAQ Section</h2>
+          <button id="editFaqBtn" class="admin-edit-btn" style="display:none;" onclick="enableFaqEdit()">Edit</button>
+        </div>
+        <div id="faqContainer"></div>
+      </div>
+
+      <div class="feature-card" id="card-notices">
+        <div class="section-header">
+          <h2>📢 Latest Notices</h2>
+          <button id="editNoticeBtn" class="admin-edit-btn" style="display:none;" onclick="enableNoticeEdit()">Edit</button>
+        </div>
+        <div id="noticeContainer"></div>
+      </div>
+
+      <div class="feature-card" id="card-students" style="display:none;">
+        <div class="section-header">
+          <h2>👨‍🎓 Students Directory</h2>
+          <button class="admin-edit-btn" onclick="openAddStudentModal()">+ Add Student</button>
+        </div>
+        <div class="table-responsive">
+          <table class="students-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="feature-card" id="card-results" style="display:none;">
+        <div class="section-header">
+          <h2>📊 Examination Results</h2>
+          <button id="editResultBtn" class="admin-edit-btn" style="display:none;" onclick="enableResultEdit()">Edit</button>
+        </div>
+        <div id="resultContainer"></div>
+      </div>
+
+      <div class="feature-card" id="card-attendance" style="display:none;">
+        <div class="section-header">
+          <h2>📅 Attendance Records</h2>
+          <button id="editAttendanceBtn" class="admin-edit-btn" style="display:none;" onclick="enableAttendanceEdit()">Edit</button>
+        </div>
+        <div id="attendanceContainer"></div>
+      </div>
+
+      <div class="feature-card" id="card-courses" style="display:none;">
+        <div class="section-header">
+          <h2>📚 Course Progression</h2>
+          <button id="editCoursesBtn" class="admin-edit-btn" style="display:none;">Add Course</button>
+        </div>
+        <div class="course-timeline" id="courseContainer">
+          <div class="timeline-item">
+            <div class="timeline-marker"></div>
+            <div class="course-content pastel-green">
+              <div class="course-header">
+                <h3>UI/UX Design — Foundations</h3><span class="course-badge completed">Completed</span>
+              </div>
+              <p>Composition, typography, color theory, and wireframing...</p>
+              <div class="course-footer"><span class="lessons">68 Lessons</span><button class="action-btn">↘</button></div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-marker"></div>
+            <div class="course-content pastel-purple">
+              <div class="course-header">
+                <h3>Java Spring Boot — Backend</h3><span class="course-badge active">In Progress</span>
+              </div>
+              <p>REST APIs, Security, MongoDB integration, and server logic...</p>
+              <div class="course-footer"><span class="lessons">24 Lessons</span><button class="action-btn">↘</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="ui.js"></script>
+</body>
+</html>
